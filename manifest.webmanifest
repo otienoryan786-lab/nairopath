@@ -1,0 +1,11 @@
+{
+  "name": "NairoPath",
+  "short_name": "NairoPath",
+  "description": "Inclusive, offline-first route and transit information for Nairobi.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f7ed",
+  "theme_color": "#147447",
+  "icons": []
+}
