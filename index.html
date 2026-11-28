@@ -1,167 +1,105 @@
-<!DOCTYPE html>
-<html lang="en" data-theme="solar-max" data-font-scale="normal">
+<!doctype html>
+<html lang="en" data-theme="solar" data-text="standard">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>NairoPath | Inclusive Nairobi Navigation Console</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffea00">
+  <meta name="description" content="NairoPath — profile-aware, offline-first accessible routing for Nairobi.">
+  <title>NairoPath — Accessible Nairobi Navigation</title>
+  <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="css/main.css">
 </head>
 <body>
-
-  <!-- Skip Link for Keyboard Accessibility -->
-  <a href="#main-content" class="skip-link">Skip to Main Accessibility Navigation</a>
-
-  <!-- Top Announcement Bar (Screen-Reader Focused) -->
+  <a class="skip-link" href="#main-content">Skip to main content</a>
   <div id="sr-announcer" class="sr-only" aria-live="assertive" aria-atomic="true"></div>
 
-  <header role="banner" class="app-header">
-    <div class="header-brand">
-      <h1>NairoPath</h1>
-      <span class="badge">Nairobi Inclusive Transit</span>
+  <header class="app-header">
+    <a class="brand" href="#route-planner" aria-label="NairoPath home">
+      <span class="brand-mark" aria-hidden="true">N</span>
+      <span><strong>NairoPath</strong><small>Move with confidence</small></span>
+    </a>
+    <div class="quick-controls" aria-label="Display controls">
+      <button id="theme-toggle" class="icon-button" type="button" aria-label="Switch to dark theme">◐</button>
+      <button id="text-toggle" class="icon-button" type="button" aria-label="Increase text size">A+</button>
     </div>
-    
-    <!-- Inclusive Preference Quick Controls -->
-    <fieldset class="theme-controls">
-      <legend class="sr-only">Display & Sensory Controls</legend>
-      <button id="btn-theme-toggle" aria-label="Toggle Color Theme Mode" class="control-btn">
-        🎨 Theme: High Contrast
-      </button>
-      <button id="btn-text-scale" aria-label="Increase Text Size" class="control-btn">
-        🔍 Text: Larger
-      </button>
-    </fieldset>
   </header>
 
-  <nav role="navigation" aria-label="Primary Navigation" class="app-nav">
-    <ul>
-      <li><a href="#route-planner" class="nav-link active" data-view="route-planner">Route Planner</a></li>
-      <li><a href="#express-cards" class="nav-link" data-view="express-cards">Express Cards</a></li>
-      <li><a href="#hazard-logger" class="nav-link" data-view="hazard-logger">Log Hazard</a></li>
-    </ul>
+  <nav class="app-nav" aria-label="Primary navigation">
+    <a class="nav-link active" href="#route-planner" data-view="route-planner"><span aria-hidden="true">⌖</span><span>Plan</span></a>
+    <a class="nav-link" href="#express-cards" data-view="express-cards"><span aria-hidden="true">◫</span><span>Cards</span></a>
+    <a class="nav-link" href="#hazards" data-view="hazards"><span aria-hidden="true">⚑</span><span>Hazards</span></a>
   </nav>
 
-  <main id="main-content" role="main" class="app-main">
+  <main id="main-content" class="app-main">
+    <section id="view-route-planner" class="view-panel">
+      <div class="hero">
+        <div>
+          <p class="eyebrow">Inclusive journey planner</p>
+          <h1>Find a route that works for you.</h1>
+          <p>Choose a profile and let NairoPath account for steps, kerbs, terrain, noise and crowd density.</p>
+        </div>
+        <span class="offline-badge" id="network-status">● Ready offline</span>
+      </div>
 
-    <!-- VIEW 1: ROUTE PLANNER -->
-    <section id="view-route-planner" class="view-panel active">
-      <h2>Inclusive Route Finder</h2>
-      
-      <form id="route-form" class="card-form">
-        <div class="form-group">
-          <label for="origin-select">Select Origin Point:</label>
-          <select id="origin-select" required class="input-control">
-            <!-- Populated dynamically by JS -->
-          </select>
+      <form id="route-form" class="planner-card">
+        <div class="field-grid">
+          <div class="form-group">
+            <label for="origin-select">Starting point</label>
+            <select id="origin-select" class="input-control" required></select>
+          </div>
+          <button id="swap-route" class="swap-button" type="button" aria-label="Swap origin and destination">⇅</button>
+          <div class="form-group">
+            <label for="destination-select">Destination</label>
+            <select id="destination-select" class="input-control" required></select>
+          </div>
         </div>
 
-        <div class="form-group">
-          <label for="destination-select">Select Destination:</label>
-          <select id="destination-select" required class="input-control">
-            <!-- Populated dynamically by JS -->
-          </select>
-        </div>
-
-        <fieldset class="profile-fieldset">
-          <legend>Select Your Mobility & Sensory Profile:</legend>
-          <label class="radio-label">
-            <input type="radio" name="profile" value="wheelchair" checked>
-            Wheelchair / Step-Free Access
-          </label>
-          <label class="radio-label">
-            <input type="radio" name="profile" value="lowVision">
-            Low Vision / High Tactile Need
-          </label>
-          <label class="radio-label">
-            <input type="radio" name="profile" value="lowSensory">
-            Low Sensory / Quiet Route
-          </label>
+        <fieldset class="profile-options">
+          <legend>Accessibility profile</legend>
+          <label><input type="radio" name="profile" value="wheelchair" checked><span><strong>Wheelchair</strong><small>Step-free, low kerbs</small></span></label>
+          <label><input type="radio" name="profile" value="low-vision"><span><strong>Low vision</strong><small>Contrast and tactile cues</small></span></label>
+          <label><input type="radio" name="profile" value="low-sensory"><span><strong>Low sensory</strong><small>Quieter, less crowded</small></span></label>
+          <label><input type="radio" name="profile" value="low-stamina"><span><strong>Low stamina</strong><small>Shorter, rest-friendly</small></span></label>
         </fieldset>
 
-        <button type="submit" class="btn-primary">Find Accessible Route</button>
+        <button class="primary-button" type="submit">Find accessible route <span aria-hidden="true">→</span></button>
       </form>
 
-      <!-- Navigation Output Display -->
-      <article id="route-results" class="results-card" hidden>
-        <h3>Calculated Accessible Path</h3>
-        <div id="route-summary" class="summary-box"></div>
-        <ol id="route-steps-list" class="steps-list"></ol>
-        
-        <div class="action-bar">
-          <button id="btn-read-route" class="btn-secondary">🔊 Read Directions Aloud</button>
-          <button id="btn-share-route" class="btn-secondary">📱 Share via WhatsApp</button>
+      <article id="route-results" class="route-results" hidden aria-live="polite">
+        <div class="route-heading">
+          <div><p class="eyebrow">Recommended journey</p><h2 id="route-summary"></h2></div>
+          <div class="confidence" id="route-confidence" title="Dataset confidence"></div>
+        </div>
+        <ol id="route-steps" class="route-steps"></ol>
+        <div class="action-row">
+          <button id="read-route" class="secondary-button" type="button">🔊 Read aloud</button>
+          <button id="share-route" class="secondary-button" type="button">Share journey</button>
+          <button id="export-route" class="secondary-button" type="button">Export GeoJSON</button>
         </div>
       </article>
     </section>
 
-    <!-- VIEW 2: EXPRESS CARDS (NON-VERBAL TRANSIT CARDS) -->
     <section id="view-express-cards" class="view-panel" hidden>
-      <h2>Non-Verbal Transit Flashcards</h2>
-      <p class="description">Show these full-screen cards to matatu conductors or passersby.</p>
-      
-      <div class="cards-grid">
-        <article class="express-card" data-speech="Niteremshie stage ya town tafadhali">
-          <span class="card-lang">Swahili / English</span>
-          <h3>NITEREMSHIE TOWN</h3>
-          <p>Drop me at the Town Stage, please.</p>
-          <button class="btn-card-speak">🔊 Speak Card</button>
-        </article>
-
-        <article class="express-card" data-speech="Naomba msaada wa kupanda, niko na ulemavu">
-          <span class="card-lang">Swahili / English</span>
-          <h3>NAOMBA MSAADA WA KUPANDA</h3>
-          <p>I need assistance boarding the vehicle.</p>
-          <button class="btn-card-speak">🔊 Speak Card</button>
-        </article>
-
-        <article class="express-card" data-speech="Niko na ulemavu wa masikio. Andika kwa simu">
-          <span class="card-lang">Swahili / English</span>
-          <h3>ULEMAVU WA MASIKIO</h3>
-          <p>Deaf / Hard of hearing. Please write on phone.</p>
-          <button class="btn-card-speak">🔊 Speak Card</button>
-        </article>
-      </div>
+      <div class="section-heading"><p class="eyebrow">Fast communication</p><h1>Express cards</h1><p>Hold a clear, high-contrast message up to a conductor or passersby.</p></div>
+      <div id="cards-grid" class="cards-grid"></div>
     </section>
 
-    <!-- VIEW 3: HAZARD LOGGER -->
-    <section id="view-hazard-logger" class="view-panel" hidden>
-      <h2>Community Hazard Logger</h2>
-      <form id="hazard-form" class="card-form">
-        <div class="form-group">
-          <label for="hazard-location">Location / Landmark in Nairobi:</label>
-          <input type="text" id="hazard-location" placeholder="e.g. Tom Mboya St / Archives" required class="input-control">
-        </div>
-
-        <div class="form-group">
-          <label for="hazard-type">Hazard Type:</label>
-          <select id="hazard-type" class="input-control">
-            <option value="open_drain">Open Drainage / Broken Slab</option>
-            <option value="high_kerb">Unramped High Kerb</option>
-            <option value="construction">Blocked Pavement / Construction</option>
-            <option value="flooding">Waterlogging / Deep Mud</option>
-          </select>
-        </div>
-
-        <div class="form-group">
-          <label for="hazard-notes">Additional Details:</label>
-          <textarea id="hazard-notes" rows="3" class="input-control" placeholder="Provide extra context for users..."></textarea>
-        </div>
-
-        <button type="submit" class="btn-primary">Log Local Hazard</button>
-      </form>
-
-      <div class="logs-container">
-        <h3>Saved Local Alerts</h3>
-        <ul id="hazard-list" class="hazard-list"></ul>
+    <section id="view-hazards" class="view-panel" hidden>
+      <div class="section-heading"><p class="eyebrow">Crowd-Assist</p><h1>Report a hazard</h1><p>Saved only on this device unless you choose to export or share it.</p></div>
+      <div class="hazard-layout">
+        <form id="hazard-form" class="planner-card">
+          <div class="form-group"><label for="hazard-location">Location or landmark</label><input id="hazard-location" class="input-control" placeholder="e.g. Moi Avenue, near Archives" required maxlength="100"></div>
+          <div class="form-group"><label for="hazard-type">Hazard</label><select id="hazard-type" class="input-control"><option value="open-drain">Open drain or broken slab</option><option value="high-kerb">High or unramped kerb</option><option value="construction">Blocked pavement or construction</option><option value="flooding">Flooding or deep mud</option><option value="stairs">Unexpected stairs</option></select></div>
+          <div class="form-group"><label for="hazard-severity">Severity</label><select id="hazard-severity" class="input-control"><option value="low">Low — caution</option><option value="medium" selected>Medium — difficult to pass</option><option value="high">High — route is impassable</option></select></div>
+          <div class="form-group"><label for="hazard-notes">Details</label><textarea id="hazard-notes" class="input-control" rows="3" maxlength="280" placeholder="What should another traveller know?"></textarea></div>
+          <button class="primary-button" type="submit">Save local alert</button>
+        </form>
+        <section class="hazard-board" aria-labelledby="hazard-board-title"><div class="board-heading"><h2 id="hazard-board-title">Saved alerts</h2><button id="export-hazards" class="text-button" type="button">Export data</button></div><ul id="hazard-list"></ul></section>
       </div>
     </section>
-
   </main>
 
-  <footer role="contentinfo" class="app-footer">
-    <p>NairoPath Open Inclusion Platform &bull; Built for Nairobi Urban Mobility</p>
-    <p><small>100% Offline-Capable Static Application (GitHub Pages Compatible)</small></p>
-  </footer>
-
+  <footer class="app-footer"><span>NairoPath</span><small>Open data · Privacy-first · Community-powered</small></footer>
   <script type="module" src="js/app.js"></script>
 </body>
 </html>
