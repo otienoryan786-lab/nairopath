@@ -1,41 +1,32 @@
 # NairoPath
 
-NairoPath is a privacy-first, offline-capable accessibility routing prototype for Nairobi. It combines a weighted local graph with user profiles for wheelchairs, low vision, low-sensory travel, and low stamina.
+NairoPath is a privacy-first, offline-capable accessibility routing prototype for Nairobi. The bundled graph is an illustrative sample, not a live navigation service or certified accessibility dataset.
 
-## Core features
+## Features
 
-- Profile-aware Dijkstra routing
-- Wheelchair barrier penalties and step-free filtering
-- Low-vision tactile-routing preference
-- Low-sensory noise and crowd weighting
-- Low-stamina shaded/rest-seat preference
-- Swahili and English express cards
-- Web Speech and haptic alerts
-- Local community hazard reporting
-- JSON/GeoJSON export and native share support
-- Solar, dark, and enlarged-text modes
-- Keyboard and screen-reader-first interface
-- Service-worker offline caching
+- Profile-aware local route planning (wheelchair, low vision, low sensory, and low stamina).
+- Interactive bilingual express cards with large-display and optional speech support.
+- Local hazard reports with remove and JSON export actions.
+- Route sharing and GeoJSON export.
+- Solar/dark themes, enlarged text, responsive layout, and keyboard-accessible controls.
+- Offline asset caching through a service worker.
 
 ## Run locally
+
+Serve the repository over HTTP because ES modules and service workers do not work reliably from `file://`:
 
 ```bash
 python3 -m http.server 8080
 ```
 
-Open `http://localhost:8080`. Browsers require HTTP or localhost for service workers.
+Open <http://localhost:8080>. Hazard reports and preferences are stored in browser local storage on the current device.
 
 ## Publish with GitHub Pages
 
 1. Open **Settings → Pages**.
-2. Set **Source** to **Deploy from a branch**.
-3. Select `main` and `/ (root)`.
-4. Save and open the published URL.
+2. Select **Deploy from a branch**.
+3. Choose `main` and `/ (root)`, then save.
 
-## Data and safety
+## Important safety note
 
-The bundled graph is an illustrative local snapshot, not a certified navigation or transit source. Users should verify routes, crossings, vehicle accessibility, and temporary hazards in the real environment.
-
-## Privacy
-
-Hazards and display preferences remain in browser storage. The application has no account system, analytics, backend, or external runtime dependency.
+Route information and accessibility attributes in the bundled graph are sample data and may be incomplete, inaccurate, or out of date. Always verify conditions, crossings, vehicle accessibility, and temporary hazards in person.

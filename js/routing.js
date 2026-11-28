@@ -1,17 +1,78 @@
-/** Profile-aware Dijkstra routing for a directed/undirected local graph. */
 import { NAIROBI_NODES, NAIROBI_EDGES } from './data.js';
 
-export function buildGraph(){const graph=new Map();for(const n of NAIROBI_NODES)graph.set(n.id,[]);for(const e of NAIROBI_EDGES){graph.get(e.from)?.push({...e,to:e.to});graph.get(e.to)?.push({...e,from:e.to,to:e.from});}return graph}
+const PROFILES = new Set(['wheelchair', 'low-vision', 'low-sensory', 'low-stamina']);
 
-export function calculateRoute(origin,destination,profile){
- const graph=buildGraph(),dist=new Map(),previous=new Map(),queue=new Set([origin]);
- for(const n of NAIROBI_NODES)dist.set(n.id,Infinity);dist.set(origin,0);
- while(queue.size){let current=null,currentDist=Infinity;for(const id of queue){if(dist.get(id)<currentDist){current=id;currentDist=dist.get(id)}}if(!current)break;queue.delete(current);if(current===destination)break;
-  for(const edge of graph.get(current)||[]){const weight=weightEdge(edge,profile);if(!Number.isFinite(weight))continue;const candidate=currentDist+weight;if(candidate<dist.get(edge.to)){dist.set(edge.to,candidate);previous.set(edge.to,{id:current,edge});queue.add(edge.to)}}}
- if(!previous.has(destination)&&origin!==destination)return null;
- const edges=[];let cursor=destination;if(origin!==destination)while(cursor!==origin){const step=previous.get(cursor);if(!step)return null;edges.unshift(step.edge);cursor=step.id}
- return {edges,distance:edges.reduce((sum,e)=>sum+e.meters,0),score:edges.reduce((sum,e)=>sum+e.meters*weightMultiplier(e,profile),0),profile};
+export function buildGraph() {
+  const graph = new Map(NAIROBI_NODES.map(node => [node.id, []]));
+  for (const edge of NAIROBI_EDGES) {
+    if (!graph.has(edge.from) || !graph.has(edge.to)) continue;
+    graph.get(edge.from).push({ ...edge, from: edge.from, to: edge.to });
+    graph.get(edge.to).push({ ...edge, from: edge.to, to: edge.from });
+  }
+  return graph;
 }
 
-function weightMultiplier(e,p){let m=1;if(p==='wheelchair'){if(e.stairs||e.stepCm>5||e.gradient>8)return Infinity;if(e.surface==='unpaved_dirt')m*=3.5;if(e.gradient>6)m*=2.2;if(e.drain)m*=5;if(e.surface==='broken_pavement')m*=1.8}else if(p==='low-vision'){if(e.tactile)m*=.65;if(e.drain)m*=5;if(e.surface==='broken_pavement')m*=2}else if(p==='low-sensory'){m+=e.decibels/20+e.crowd/3}else if(p==='low-stamina'){if(!e.seating)m*=1.45;if(!e.shade)m*=1.15;if(e.gradient>5)m*=1.8}return m}
-function weightEdge(e,p){const m=weightMultiplier(e,p);return Number.isFinite(m)?e.meters*m:Infinity}
+export function calculateRoute(origin, destination, profile) {
+  if (!PROFILES.has(profile) || origin === destination) return null;
+  const graph = buildGraph();
+  if (!graph.has(origin) || !graph.has(destination)) return null;
+  const distances = new Map([...graph.keys()].map(id => [id, Infinity]));
+  const previous = new Map();
+  const pending = new Set(graph.keys());
+  distances.set(origin, 0);
+
+  while (pending.size) {
+    let current = null;
+    let bestDistance = Infinity;
+    for (const id of pending) {
+      if (distances.get(id) < bestDistance) { current = id; bestDistance = distances.get(id); }
+    }
+    if (current === null) break;
+    if (current === destination) break;
+    pending.delete(current);
+
+    for (const edge of graph.get(current)) {
+      if (!pending.has(edge.to)) continue;
+      const weight = edgeWeight(edge, profile);
+      if (!Number.isFinite(weight)) continue;
+      const candidate = bestDistance + weight;
+      if (candidate < distances.get(edge.to)) {
+        distances.set(edge.to, candidate);
+        previous.set(edge.to, { id: current, edge });
+      }
+    }
+  }
+  if (!Number.isFinite(distances.get(destination))) return null;
+  const edges = [];
+  let cursor = destination;
+  while (cursor !== origin) {
+    const step = previous.get(cursor);
+    if (!step) return null;
+    edges.unshift(step.edge);
+    cursor = step.id;
+  }
+  return { edges, distance: edges.reduce((total, edge) => total + edge.meters, 0), score: distances.get(destination), profile, origin, destination };
+}
+
+function edgeWeight(edge, profile) {
+  const multiplier = weightMultiplier(edge, profile);
+  return Number.isFinite(multiplier) ? edge.meters * multiplier : Infinity;
+}
+function weightMultiplier(edge, profile) {
+  let multiplier = 1;
+  if (profile === 'wheelchair') {
+    if (edge.stairs || edge.stepCm > 5 || edge.gradient > 8) return Infinity;
+    if (edge.surface === 'unpaved_dirt') multiplier *= 3.5;
+    if (edge.drain) multiplier *= 5;
+  } else if (profile === 'low-vision') {
+    if (!edge.tactile) multiplier *= 2.8;
+    if (edge.surface !== 'paved_smooth') multiplier *= 1.8;
+  } else if (profile === 'low-sensory') {
+    multiplier *= 1 + Math.max(0, edge.decibels - 55) / 40 + (edge.crowd || 0) * 0.18;
+  } else if (profile === 'low-stamina') {
+    if (!edge.shade) multiplier *= 1.45;
+    if (!edge.seating) multiplier *= 1.35;
+    if (edge.gradient > 5) multiplier *= 1.5;
+  }
+  return multiplier;
+}

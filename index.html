@@ -3,103 +3,77 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#ffea00">
-  <meta name="description" content="NairoPath — profile-aware, offline-first accessible routing for Nairobi.">
+  <meta name="theme-color" content="#147447">
+  <meta name="description" content="Plan a more accessible journey around Nairobi with NairoPath.">
   <title>NairoPath — Accessible Nairobi Navigation</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="css/main.css">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
-  <div id="sr-announcer" class="sr-only" aria-live="assertive" aria-atomic="true"></div>
-
+  <div id="sr-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
   <header class="app-header">
     <a class="brand" href="#route-planner" aria-label="NairoPath home">
-      <span class="brand-mark" aria-hidden="true">N</span>
-      <span><strong>NairoPath</strong><small>Move with confidence</small></span>
+      <span class="brand-mark" aria-hidden="true">N</span><span><strong>NairoPath</strong><small>Move with confidence</small></span>
     </a>
     <div class="quick-controls" aria-label="Display controls">
-      <button id="theme-toggle" class="icon-button" type="button" aria-label="Switch to dark theme">◐</button>
-      <button id="text-toggle" class="icon-button" type="button" aria-label="Increase text size">A+</button>
+      <button id="theme-toggle" class="icon-button" type="button" aria-label="Switch to dark theme" title="Switch theme">◐</button>
+      <button id="text-toggle" class="icon-button" type="button" aria-label="Increase text size" title="Change text size">A+</button>
     </div>
   </header>
-
   <nav class="app-nav" aria-label="Primary navigation">
     <a class="nav-link active" href="#route-planner" data-view="route-planner"><span aria-hidden="true">⌖</span><span>Plan</span></a>
-    <a class="nav-link" href="#express-cards" data-view="express-cards"><span aria-hidden="true">◫</span><span>Cards</span></a>
+    <a class="nav-link" href="#express-cards" data-view="express-cards"><span aria-hidden="true">▤</span><span>Express cards</span></a>
     <a class="nav-link" href="#hazards" data-view="hazards"><span aria-hidden="true">⚑</span><span>Hazards</span></a>
   </nav>
-
   <main id="main-content" class="app-main">
-    <section id="view-route-planner" class="view-panel">
-      <div class="hero">
-        <div>
-          <p class="eyebrow">Inclusive journey planner</p>
-          <h1>Find a route that works for you.</h1>
-          <p>Choose a profile and let NairoPath account for steps, kerbs, terrain, noise and crowd density.</p>
-        </div>
-        <span class="offline-badge" id="network-status">● Ready offline</span>
-      </div>
-
+    <section id="view-route-planner" class="view-panel" aria-labelledby="planner-title">
+      <div class="hero"><div><p class="eyebrow">Inclusive journey planner</p><h1 id="planner-title">Find a route that works for you.</h1><p>Choose an accessibility profile to prioritize step-free paths, tactile cues, quieter streets or places to rest.</p></div><span class="offline-badge" id="network-status">Checking connection…</span></div>
       <form id="route-form" class="planner-card">
         <div class="field-grid">
-          <div class="form-group">
-            <label for="origin-select">Starting point</label>
-            <select id="origin-select" class="input-control" required></select>
-          </div>
-          <button id="swap-route" class="swap-button" type="button" aria-label="Swap origin and destination">⇅</button>
-          <div class="form-group">
-            <label for="destination-select">Destination</label>
-            <select id="destination-select" class="input-control" required></select>
-          </div>
+          <div class="form-group"><label for="origin-select">Starting point</label><select id="origin-select" class="input-control" required></select></div>
+          <button id="swap-route" class="swap-button" type="button" aria-label="Swap starting point and destination" title="Swap route">⇅</button>
+          <div class="form-group"><label for="destination-select">Destination</label><select id="destination-select" class="input-control" required></select></div>
         </div>
-
-        <fieldset class="profile-options">
-          <legend>Accessibility profile</legend>
+        <fieldset class="profile-options"><legend>Accessibility profile</legend>
           <label><input type="radio" name="profile" value="wheelchair" checked><span><strong>Wheelchair</strong><small>Step-free, low kerbs</small></span></label>
-          <label><input type="radio" name="profile" value="low-vision"><span><strong>Low vision</strong><small>Contrast and tactile cues</small></span></label>
+          <label><input type="radio" name="profile" value="low-vision"><span><strong>Low vision</strong><small>Prefer tactile guidance</small></span></label>
           <label><input type="radio" name="profile" value="low-sensory"><span><strong>Low sensory</strong><small>Quieter, less crowded</small></span></label>
-          <label><input type="radio" name="profile" value="low-stamina"><span><strong>Low stamina</strong><small>Shorter, rest-friendly</small></span></label>
+          <label><input type="radio" name="profile" value="low-stamina"><span><strong>Low stamina</strong><small>Shorter, shaded routes</small></span></label>
         </fieldset>
-
         <button class="primary-button" type="submit">Find accessible route <span aria-hidden="true">→</span></button>
       </form>
-
       <article id="route-results" class="route-results" hidden aria-live="polite">
-        <div class="route-heading">
-          <div><p class="eyebrow">Recommended journey</p><h2 id="route-summary"></h2></div>
-          <div class="confidence" id="route-confidence" title="Dataset confidence"></div>
-        </div>
+        <div class="route-heading"><div><p class="eyebrow">Recommended journey</p><h2 id="route-summary"></h2></div><div class="confidence" id="route-confidence" title="Dataset confidence"></div></div>
         <ol id="route-steps" class="route-steps"></ol>
-        <div class="action-row">
-          <button id="read-route" class="secondary-button" type="button">🔊 Read aloud</button>
-          <button id="share-route" class="secondary-button" type="button">Share journey</button>
-          <button id="export-route" class="secondary-button" type="button">Export GeoJSON</button>
-        </div>
+        <div class="action-row"><button id="read-route" class="secondary-button" type="button">🔊 Read aloud</button><button id="share-route" class="secondary-button" type="button">Share journey</button><button id="export-route" class="secondary-button" type="button">Export GeoJSON</button></div>
       </article>
+      <p class="disclaimer">Prototype route data only. Conditions can change; verify crossings, surfaces and transit access before travelling.</p>
     </section>
-
-    <section id="view-express-cards" class="view-panel" hidden>
-      <div class="section-heading"><p class="eyebrow">Fast communication</p><h1>Express cards</h1><p>Hold a clear, high-contrast message up to a conductor or passersby.</p></div>
+    <section id="view-express-cards" class="view-panel" hidden aria-labelledby="cards-title">
+      <div class="section-heading"><p class="eyebrow">Fast communication</p><h1 id="cards-title">Express cards</h1><p>Tap a card to show a large message in English or Kiswahili. You can also have the message read aloud.</p></div>
       <div id="cards-grid" class="cards-grid"></div>
     </section>
-
-    <section id="view-hazards" class="view-panel" hidden>
-      <div class="section-heading"><p class="eyebrow">Crowd-Assist</p><h1>Report a hazard</h1><p>Saved only on this device unless you choose to export or share it.</p></div>
+    <section id="view-hazards" class="view-panel" hidden aria-labelledby="hazards-title">
+      <div class="section-heading"><p class="eyebrow">Crowd-Assist</p><h1 id="hazards-title">Report a hazard</h1><p>Reports are stored on this device only. Export them to share with someone you trust.</p></div>
       <div class="hazard-layout">
         <form id="hazard-form" class="planner-card">
-          <div class="form-group"><label for="hazard-location">Location or landmark</label><input id="hazard-location" class="input-control" placeholder="e.g. Moi Avenue, near Archives" required maxlength="100"></div>
-          <div class="form-group"><label for="hazard-type">Hazard</label><select id="hazard-type" class="input-control"><option value="open-drain">Open drain or broken slab</option><option value="high-kerb">High or unramped kerb</option><option value="construction">Blocked pavement or construction</option><option value="flooding">Flooding or deep mud</option><option value="stairs">Unexpected stairs</option></select></div>
-          <div class="form-group"><label for="hazard-severity">Severity</label><select id="hazard-severity" class="input-control"><option value="low">Low — caution</option><option value="medium" selected>Medium — difficult to pass</option><option value="high">High — route is impassable</option></select></div>
-          <div class="form-group"><label for="hazard-notes">Details</label><textarea id="hazard-notes" class="input-control" rows="3" maxlength="280" placeholder="What should another traveller know?"></textarea></div>
+          <div class="form-group"><label for="hazard-location">Location or landmark</label><input id="hazard-location" class="input-control" placeholder="e.g. Moi Avenue, near Archives" maxlength="120" required></div>
+          <div class="form-group"><label for="hazard-type">Hazard</label><select id="hazard-type" class="input-control"><option value="open-drain">Open drain or broken slab</option><option value="steps">Steps or inaccessible kerb</option><option value="surface">Uneven or slippery surface</option><option value="obstruction">Blocked path</option><option value="crowding">Heavy crowding</option><option value="other">Other</option></select></div>
+          <div class="form-group"><label for="hazard-severity">Severity</label><select id="hazard-severity" class="input-control"><option value="low">Low — caution</option><option value="medium">Medium — difficult to pass</option><option value="high">High — route may be blocked</option></select></div>
+          <div class="form-group"><label for="hazard-notes">Details <span class="muted">(optional, max 280 characters)</span></label><textarea id="hazard-notes" class="input-control" rows="3" maxlength="280" placeholder="What should another traveller know?"></textarea></div>
           <button class="primary-button" type="submit">Save local alert</button>
         </form>
-        <section class="hazard-board" aria-labelledby="hazard-board-title"><div class="board-heading"><h2 id="hazard-board-title">Saved alerts</h2><button id="export-hazards" class="text-button" type="button">Export data</button></div><ul id="hazard-list"></ul></section>
+        <section class="hazard-board" aria-labelledby="hazard-board-title"><div class="board-heading"><h2 id="hazard-board-title">Saved alerts</h2><button id="export-hazards" class="text-button" type="button">Export JSON</button></div><ul id="hazard-list" class="hazard-list"></ul></section>
       </div>
     </section>
   </main>
-
-  <footer class="app-footer"><span>NairoPath</span><small>Open data · Privacy-first · Community-powered</small></footer>
+  <footer class="app-footer"><span>NairoPath</span><small>Privacy-first · Works offline · Community-informed</small></footer>
+  <dialog id="card-dialog" class="card-dialog" aria-labelledby="card-dialog-title">
+    <form method="dialog" class="dialog-close-form"><button class="icon-button" aria-label="Close express card">×</button></form>
+    <p class="eyebrow">Express card</p><h2 id="card-dialog-title"></h2><p id="card-dialog-message" class="card-message"></p>
+    <div class="action-row"><button id="card-language" class="secondary-button" type="button">Show Kiswahili</button><button id="card-speak" class="primary-button" type="button">🔊 Read aloud</button></div>
+  </dialog>
   <script type="module" src="js/app.js"></script>
 </body>
 </html>
