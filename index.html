@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="solar-max" data-font-scale="normal">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NairoPath | Inclusive Nairobi Navigation Console</title>
+  <link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+
+  <!-- Skip Link for Keyboard Accessibility -->
+  <a href="#main-content" class="skip-link">Skip to Main Accessibility Navigation</a>
+
+  <!-- Top Announcement Bar (Screen-Reader Focused) -->
+  <div id="sr-announcer" class="sr-only" aria-live="assertive" aria-atomic="true"></div>
+
+  <header role="banner" class="app-header">
+    <div class="header-brand">
+      <h1>NairoPath</h1>
+      <span class="badge">Nairobi Inclusive Transit</span>
+    </div>
+    
+    <!-- Inclusive Preference Quick Controls -->
+    <fieldset class="theme-controls">
+      <legend class="sr-only">Display & Sensory Controls</legend>
+      <button id="btn-theme-toggle" aria-label="Toggle Color Theme Mode" class="control-btn">
+        🎨 Theme: High Contrast
+      </button>
+      <button id="btn-text-scale" aria-label="Increase Text Size" class="control-btn">
+        🔍 Text: Larger
+      </button>
+    </fieldset>
+  </header>
+
+  <nav role="navigation" aria-label="Primary Navigation" class="app-nav">
+    <ul>
+      <li><a href="#route-planner" class="nav-link active" data-view="route-planner">Route Planner</a></li>
+      <li><a href="#express-cards" class="nav-link" data-view="express-cards">Express Cards</a></li>
+      <li><a href="#hazard-logger" class="nav-link" data-view="hazard-logger">Log Hazard</a></li>
+    </ul>
+  </nav>
+
+  <main id="main-content" role="main" class="app-main">
+
+    <!-- VIEW 1: ROUTE PLANNER -->
+    <section id="view-route-planner" class="view-panel active">
+      <h2>Inclusive Route Finder</h2>
+      
+      <form id="route-form" class="card-form">
+        <div class="form-group">
+          <label for="origin-select">Select Origin Point:</label>
+          <select id="origin-select" required class="input-control">
+            <!-- Populated dynamically by JS -->
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="destination-select">Select Destination:</label>
+          <select id="destination-select" required class="input-control">
+            <!-- Populated dynamically by JS -->
+          </select>
+        </div>
+
+        <fieldset class="profile-fieldset">
+          <legend>Select Your Mobility & Sensory Profile:</legend>
+          <label class="radio-label">
+            <input type="radio" name="profile" value="wheelchair" checked>
+            Wheelchair / Step-Free Access
+          </label>
+          <label class="radio-label">
+            <input type="radio" name="profile" value="lowVision">
+            Low Vision / High Tactile Need
+          </label>
+          <label class="radio-label">
+            <input type="radio" name="profile" value="lowSensory">
+            Low Sensory / Quiet Route
+          </label>
+        </fieldset>
+
+        <button type="submit" class="btn-primary">Find Accessible Route</button>
+      </form>
+
+      <!-- Navigation Output Display -->
+      <article id="route-results" class="results-card" hidden>
+        <h3>Calculated Accessible Path</h3>
+        <div id="route-summary" class="summary-box"></div>
+        <ol id="route-steps-list" class="steps-list"></ol>
+        
+        <div class="action-bar">
+          <button id="btn-read-route" class="btn-secondary">🔊 Read Directions Aloud</button>
+          <button id="btn-share-route" class="btn-secondary">📱 Share via WhatsApp</button>
+        </div>
+      </article>
+    </section>
+
+    <!-- VIEW 2: EXPRESS CARDS (NON-VERBAL TRANSIT CARDS) -->
+    <section id="view-express-cards" class="view-panel" hidden>
+      <h2>Non-Verbal Transit Flashcards</h2>
+      <p class="description">Show these full-screen cards to matatu conductors or passersby.</p>
+      
+      <div class="cards-grid">
+        <article class="express-card" data-speech="Niteremshie stage ya town tafadhali">
+          <span class="card-lang">Swahili / English</span>
+          <h3>NITEREMSHIE TOWN</h3>
+          <p>Drop me at the Town Stage, please.</p>
+          <button class="btn-card-speak">🔊 Speak Card</button>
+        </article>
+
+        <article class="express-card" data-speech="Naomba msaada wa kupanda, niko na ulemavu">
+          <span class="card-lang">Swahili / English</span>
+          <h3>NAOMBA MSAADA WA KUPANDA</h3>
+          <p>I need assistance boarding the vehicle.</p>
+          <button class="btn-card-speak">🔊 Speak Card</button>
+        </article>
+
+        <article class="express-card" data-speech="Niko na ulemavu wa masikio. Andika kwa simu">
+          <span class="card-lang">Swahili / English</span>
+          <h3>ULEMAVU WA MASIKIO</h3>
+          <p>Deaf / Hard of hearing. Please write on phone.</p>
+          <button class="btn-card-speak">🔊 Speak Card</button>
+        </article>
+      </div>
+    </section>
+
+    <!-- VIEW 3: HAZARD LOGGER -->
+    <section id="view-hazard-logger" class="view-panel" hidden>
+      <h2>Community Hazard Logger</h2>
+      <form id="hazard-form" class="card-form">
+        <div class="form-group">
+          <label for="hazard-location">Location / Landmark in Nairobi:</label>
+          <input type="text" id="hazard-location" placeholder="e.g. Tom Mboya St / Archives" required class="input-control">
+        </div>
+
+        <div class="form-group">
+          <label for="hazard-type">Hazard Type:</label>
+          <select id="hazard-type" class="input-control">
+            <option value="open_drain">Open Drainage / Broken Slab</option>
+            <option value="high_kerb">Unramped High Kerb</option>
+            <option value="construction">Blocked Pavement / Construction</option>
+            <option value="flooding">Waterlogging / Deep Mud</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="hazard-notes">Additional Details:</label>
+          <textarea id="hazard-notes" rows="3" class="input-control" placeholder="Provide extra context for users..."></textarea>
+        </div>
+
+        <button type="submit" class="btn-primary">Log Local Hazard</button>
+      </form>
+
+      <div class="logs-container">
+        <h3>Saved Local Alerts</h3>
+        <ul id="hazard-list" class="hazard-list"></ul>
+      </div>
+    </section>
+
+  </main>
+
+  <footer role="contentinfo" class="app-footer">
+    <p>NairoPath Open Inclusion Platform &bull; Built for Nairobi Urban Mobility</p>
+    <p><small>100% Offline-Capable Static Application (GitHub Pages Compatible)</small></p>
+  </footer>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
